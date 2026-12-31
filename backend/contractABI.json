@@ -1,0 +1,91 @@
+[
+  { "inputs": [], "name": "admin", "outputs": [{ "internalType": "address", "name": "", "type": "address" }], "stateMutability": "view", "type": "function" },
+  { "inputs": [{ "internalType": "address", "name": "_dealer", "type": "address" }], "name": "addDealer", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+  { "inputs": [{ "internalType": "address", "name": "_dealer", "type": "address" }], "name": "removeDealer", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+  { "inputs": [{ "internalType": "address", "name": "_mechanic", "type": "address" }], "name": "addMechanic", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+  { "inputs": [{ "internalType": "address", "name": "_mechanic", "type": "address" }], "name": "removeMechanic", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+  { "inputs": [{ "internalType": "address", "name": "_addr", "type": "address" }], "name": "isDealer", "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }], "stateMutability": "view", "type": "function" },
+  { "inputs": [{ "internalType": "address", "name": "_addr", "type": "address" }], "name": "isMechanic", "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }], "stateMutability": "view", "type": "function" },
+  {
+    "inputs": [
+      { "internalType": "string", "name": "_vehicleId", "type": "string" },
+      { "internalType": "string", "name": "_make", "type": "string" },
+      { "internalType": "string", "name": "_model", "type": "string" },
+      { "internalType": "uint256", "name": "_year", "type": "uint256" }
+    ],
+    "name": "addVehicle", "outputs": [], "stateMutability": "nonpayable", "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "string", "name": "_vehicleId", "type": "string" },
+      { "internalType": "string", "name": "_description", "type": "string" },
+      { "internalType": "string", "name": "_garageName", "type": "string" }
+    ],
+    "name": "addServiceRecord", "outputs": [], "stateMutability": "nonpayable", "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "string", "name": "_vehicleId", "type": "string" },
+      { "internalType": "string", "name": "_description", "type": "string" },
+      { "internalType": "string", "name": "_severity", "type": "string" }
+    ],
+    "name": "addAccidentRecord", "outputs": [], "stateMutability": "nonpayable", "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "string", "name": "_vehicleId", "type": "string" },
+      { "internalType": "address", "name": "_newOwner", "type": "address" }
+    ],
+    "name": "transferOwnership", "outputs": [], "stateMutability": "nonpayable", "type": "function"
+  },
+  {
+    "inputs": [{ "internalType": "string", "name": "_vehicleId", "type": "string" }],
+    "name": "getVehicle",
+    "outputs": [
+      { "internalType": "string", "name": "vehicleId", "type": "string" },
+      { "internalType": "address", "name": "currentOwner", "type": "address" },
+      { "internalType": "string", "name": "make", "type": "string" },
+      { "internalType": "string", "name": "model", "type": "string" },
+      { "internalType": "uint256", "name": "year", "type": "uint256" }
+    ],
+    "stateMutability": "view", "type": "function"
+  },
+  {
+    "inputs": [{ "internalType": "string", "name": "_vehicleId", "type": "string" }],
+    "name": "getServiceRecords",
+    "outputs": [
+      {
+        "components": [
+          { "internalType": "string", "name": "description", "type": "string" },
+          { "internalType": "uint256", "name": "date", "type": "uint256" },
+          { "internalType": "string", "name": "garageName", "type": "string" },
+          { "internalType": "address", "name": "addedBy", "type": "address" }
+        ],
+        "internalType": "struct VehicleHistory.ServiceRecord[]", "name": "", "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view", "type": "function"
+  },
+  {
+    "inputs": [{ "internalType": "string", "name": "_vehicleId", "type": "string" }],
+    "name": "getAccidentRecords",
+    "outputs": [
+      {
+        "components": [
+          { "internalType": "string", "name": "description", "type": "string" },
+          { "internalType": "uint256", "name": "date", "type": "uint256" },
+          { "internalType": "string", "name": "severity", "type": "string" },
+          { "internalType": "address", "name": "addedBy", "type": "address" }
+        ],
+        "internalType": "struct VehicleHistory.AccidentRecord[]", "name": "", "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view", "type": "function"
+  },
+  {
+    "inputs": [{ "internalType": "string", "name": "_vehicleId", "type": "string" }],
+    "name": "getOwnershipHistory",
+    "outputs": [{ "internalType": "address[]", "name": "", "type": "address[]" }],
+    "stateMutability": "view", "type": "function"
+  }
+]

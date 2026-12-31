@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Registry — Chain of Custody</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="letterhead">
+    <div class="letterhead-inner">
+      <div class="crest">⛓</div>
+      <div class="letterhead-text">
+        <h1>Vehicle Registry</h1>
+      </div>
+      <div class="network-badge" id="networkBadge">
+        <span class="dot"></span> Local Ganache
+      </div>
+      <div class="network-badge" id="vehicleCountBadge" style="display:none;">📋 0 vehicles registered</div>
+    </div>
+  </div>
+
+  <div class="ledger">
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="admin">Admin</button>
+      <button class="tab" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="register">Registration</button>
+      <button class="tab" data-tab="service">Service &amp; Repair</button>
+      <button class="tab" data-tab="accident">Accident History</button>
+      <button class="tab" data-tab="transfer">Ownership Transfer</button>
+      <button class="tab" data-tab="search">Buyer Look-Up</button>
+    </nav>
+
+    <div class="page">
+
+      <!-- ADMIN -->
+      <section class="pane active" id="pane-admin">
+        <p class="pane-kicker">Admin Module</p>
+        <h2>Manage dealers &amp; mechanics</h2>
+        <p class="pane-hint">Only the admin wallet (the one that deployed the contract) can authorize new dealers and mechanics. Authorized dealers can register vehicles; authorized mechanics can log service &amp; accident records.</p>
+
+        <form onsubmit="return submitDealerOrMechanic(event, 'dealer')">
+          <div class="field">
+            <label>Authorize a Dealer — Wallet Address</label>
+            <input type="text" name="address" placeholder="0x..." required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Name (optional)</label>
+              <input type="text" name="name" placeholder="Dealer's name">
+            </div>
+            <div class="field">
+              <label>Contact (optional)</label>
+              <input type="text" name="contact" placeholder="Phone / email">
+            </div>
+          </div>
+          <button class="btn btn-brass" type="submit">Add Dealer</button>
+        </form>
+        <div class="form-result" id="result-admin-dealer"></div>
+
+        <hr class="divider">
+
+        <form onsubmit="return submitDealerOrMechanic(event, 'mechanic')">
+          <div class="field">
+            <label>Authorize a Mechanic — Wallet Address</label>
+            <input type="text" name="address" placeholder="0x..." required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Name (optional)</label>
+              <input type="text" name="name" placeholder="Mechanic's name">
+            </div>
+            <div class="field">
+              <label>Contact (optional)</label>
+              <input type="text" name="contact" placeholder="Phone / email">
+            </div>
+          </div>
+          <button class="btn btn-brass" type="submit">Add Mechanic</button>
+        </form>
+        <div class="form-result" id="result-admin-mechanic"></div>
+
+        <hr class="divider">
+
+        <p class="pane-kicker">Revoke Access</p>
+        <form onsubmit="return removeDealerOrMechanic(event, 'dealer')">
+          <div class="field">
+            <label>Remove a Dealer — Wallet Address</label>
+            <input type="text" name="address" placeholder="0x..." required>
+          </div>
+          <button class="btn btn-seal" type="submit">Remove Dealer</button>
+        </form>
+        <div class="form-result" id="result-remove-dealer"></div>
+
+        <form onsubmit="return removeDealerOrMechanic(event, 'mechanic')" style="margin-top:16px;">
+          <div class="field">
+            <label>Remove a Mechanic — Wallet Address</label>
+            <input type="text" name="address" placeholder="0x..." required>
+          </div>
+          <button class="btn btn-seal" type="submit">Remove Mechanic</button>
+        </form>
+        <div class="form-result" id="result-remove-mechanic"></div>
+
+        <hr class="divider">
+
+        <form onsubmit="return checkRole(event)">
+          <div class="field">
+            <label>Check a wallet's role</label>
+            <input type="text" id="checkAddress" placeholder="0x..." required>
+          </div>
+          <button class="btn btn-brass" type="submit">Check Role</button>
+        </form>
+        <div class="form-result" id="result-role-check"></div>
+
+        <hr class="divider">
+
+        <p class="pane-kicker">Registered Users (database)</p>
+        <button class="btn btn-brass" onclick="loadUsersList()" type="button">Load Registered Dealers &amp; Mechanics</button>
+        <div id="usersList"></div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section class="pane" id="pane-dashboard">
+        <p class="pane-kicker">Statistics Dashboard</p>
+        <h2>System overview</h2>
+        <p class="pane-hint">A quick snapshot of everything recorded so far. Pulled from the database — refresh it any time.</p>
+        <button class="btn btn-brass" onclick="loadDashboardStats()" type="button">Refresh Stats</button>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card"><div class="stat-number" id="stat-vehicles">—</div><div class="stat-label">Vehicles Registered</div></div>
+          <div class="stat-card"><div class="stat-number" id="stat-dealers">—</div><div class="stat-label">Authorized Dealers</div></div>
+          <div class="stat-card"><div class="stat-number" id="stat-mechanics">—</div><div class="stat-label">Authorized Mechanics</div></div>
+          <div class="stat-card"><div class="stat-number" id="stat-service">—</div><div class="stat-label">Service Records</div></div>
+          <div class="stat-card"><div class="stat-number" id="stat-accidents">—</div><div class="stat-label">Accident Records</div></div>
+          <div class="stat-card"><div class="stat-number" id="stat-transfers">—</div><div class="stat-label">Ownership Transfers</div></div>
+        </div>
+        <div id="statsUnavailable" style="display:none;" class="notice err">Stats need the MySQL database to be set up — the rest of the app works fine without it.</div>
+      </section>
+
+      <!-- SEARCH / BUYER -->
+      <section class="pane" id="pane-search">
+        <p class="pane-kicker">Buyer / Customer Module</p>
+        <h2>Look up a vehicle's history</h2>
+        <p class="pane-hint">Enter a Vehicle ID to see its full on-chain record.</p>
+        <div class="search-row">
+          <input type="text" id="searchId" placeholder="Vehicle ID, e.g. MH12AB1234" list="searchHistoryList" autocomplete="off" />
+          <datalist id="searchHistoryList"></datalist>
+          <button class="btn btn-brass" onclick="fetchHistory()">Search</button>
+        </div>
+        <div id="recentlyViewed" style="margin-bottom: 20px;"></div>
+        <div id="result"></div>
+      </section>
+
+      <!-- REGISTER -->
+      <section class="pane" id="pane-register">
+        <p class="pane-kicker">Vehicle Registration Module</p>
+        <h2>Register a new vehicle</h2>
+        <p class="pane-hint">Only an authorized dealer (or admin) can register a vehicle. Once registered, you become its first recorded owner and it gets a unique on-chain ID.</p>
+        <form onsubmit="return submitForm(event, 'vehicle')">
+          <div class="field">
+            <label>Vehicle ID</label>
+            <input type="text" name="vehicleId" placeholder="MH12AB1234" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Make</label>
+              <input type="text" name="make" placeholder="Honda" required>
+            </div>
+            <div class="field">
+              <label>Model</label>
+              <input type="text" name="model" placeholder="City" required>
+            </div>
+            <div class="field">
+              <label>Year</label>
+              <input type="number" name="year" placeholder="2020" required>
+            </div>
+          </div>
+          <button class="btn btn-brass" type="submit">Register Vehicle</button>
+        </form>
+        <div class="form-result" id="result-vehicle"></div>
+
+        <hr class="divider">
+
+        <p class="pane-kicker">Database Module (MySQL)</p>
+        <h2 style="font-size:19px;">Additional details</h2>
+        <p class="pane-hint">Non tamper-sensitive info — stored in MySQL, not on the blockchain. Add this for a vehicle after it's registered above.</p>
+        <form onsubmit="return submitForm(event, 'vehicle-meta')">
+          <div class="field">
+            <label>Vehicle ID</label>
+            <input type="text" name="vehicleId" placeholder="MH12AB1234" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Color</label>
+              <input type="text" name="color" placeholder="White">
+            </div>
+            <div class="field">
+              <label>Photo URL</label>
+              <input type="text" name="photoUrl" placeholder="https://...">
+            </div>
+          </div>
+          <div class="field">
+            <label>Notes</label>
+            <input type="text" name="notes" placeholder="Any extra detail worth keeping">
+          </div>
+          <button class="btn btn-brass" type="submit">Save Details</button>
+        </form>
+        <div class="form-result" id="result-vehicle-meta"></div>
+      </section>
+
+      <!-- SERVICE -->
+      <section class="pane" id="pane-service">
+        <p class="pane-kicker">Service &amp; Repair Module</p>
+        <h2>Log a service record</h2>
+        <p class="pane-hint">Only an authorized mechanic (or admin) can add this. Once submitted, it cannot be edited or removed — that's what makes it trustworthy.</p>
+        <form onsubmit="return submitForm(event, 'service-record')">
+          <div class="field">
+            <label>Vehicle ID</label>
+            <input type="text" name="vehicleId" placeholder="MH12AB1234" required>
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <input type="text" name="description" placeholder="Oil change, brake pads replaced, etc." required>
+          </div>
+          <div class="field">
+            <label>Garage / Service Center</label>
+            <input type="text" name="garageName" placeholder="Speedy Garage" required>
+          </div>
+          <button class="btn btn-brass" type="submit">Add Service Record</button>
+        </form>
+        <div class="form-result" id="result-service-record"></div>
+      </section>
+
+      <!-- ACCIDENT -->
+      <section class="pane" id="pane-accident">
+        <p class="pane-kicker">Accident History Module</p>
+        <h2>Report an accident</h2>
+        <p class="pane-hint">Only an authorized mechanic (or admin) can add this. Recorded permanently — this is what keeps the history honest for future buyers.</p>
+        <form onsubmit="return submitForm(event, 'accident')">
+          <div class="field">
+            <label>Vehicle ID</label>
+            <input type="text" name="vehicleId" placeholder="MH12AB1234" required>
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <input type="text" name="description" placeholder="Rear bumper dent, front collision, etc." required>
+          </div>
+          <div class="field">
+            <label>Severity</label>
+            <select name="severity" required>
+              <option value="">Select severity</option>
+              <option value="minor">Minor</option>
+              <option value="moderate">Moderate</option>
+              <option value="severe">Severe</option>
+            </select>
+          </div>
+          <button class="btn btn-seal" type="submit">Report Accident</button>
+        </form>
+        <div class="form-result" id="result-accident"></div>
+      </section>
+
+      <!-- TRANSFER -->
+      <section class="pane" id="pane-transfer">
+        <p class="pane-kicker">Ownership Transfer Module</p>
+        <h2>Transfer ownership</h2>
+        <p class="pane-hint">Only the current recorded owner's wallet can authorize this. A wallet can own only one vehicle at a time.</p>
+        <form onsubmit="return submitForm(event, 'transfer-ownership')">
+          <div class="field">
+            <label>Vehicle ID</label>
+            <input type="text" name="vehicleId" placeholder="MH12AB1234" required>
+          </div>
+          <div class="field">
+            <label>New Owner's Wallet Address</label>
+            <input type="text" name="newOwner" placeholder="0x..." required>
+          </div>
+          <button class="btn btn-brass" type="submit">Transfer Ownership</button>
+        </form>
+        <div class="form-result" id="result-transfer-ownership"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
